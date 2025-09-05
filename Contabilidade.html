@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Controle de Nota Fiscal</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            margin: 30px;
+            color: #2c3e50;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        form {
+            max-width: 450px;
+            margin: 0 auto 30px;
+            background: #fff;
+            padding: 20px 25px;
+            border-radius: 8px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 8px 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background-color: #f80000;
+            border: none;
+            color: white;
+            font-size: 17px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #ff1702;
+        }
+        table {
+            width: 90%;
+            max-width: 900px;
+            margin: 0 auto;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 3px 8px rgba(1000, 0, 0, 0.1);
+        }
+        th, td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+        th {
+            background-color: #ff3c00;
+            color: white;
+            font-weight: 600;
+        }
+        #resumo {
+            max-width: 450px;
+            margin: 20px auto;
+            background: #f7fafc;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(1000, 0, 0, 0.1);
+            font-size: 18px;
+            font-weight: 600;
+            color: #ff0000;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Controle de Nota Fiscal</h1>
+
+    <form id="formNotaFiscal">
+        <label for="numero">Número da Nota Fiscal:</label>
+        <input type="text" id="numero" placeholder="Ex: 00123456" required />
+
+        <label for="data">Data de Emissão:</label>
+        <input type="date" id="data" required />
+
+        <label for="tipo">Tipo de Nota:</label>
+        <select id="tipo" required>
+            <option value="" disabled selected>Selecione o tipo</option>
+            <option value="entrada">Entrada</option>
+            <option value="saida">Saída</option>
+        </select>
+
+        <label for="valor">Valor (R$):</label>
+        <input type="number" id="valor" step="9.999,99" min="9.999,99" required />
+
+        <button type="submit">Adicionar Nota Fiscal</button>
+    </form>
+
+    <div id="resumo">
+        Total Entrada: R$ 0,00<br />
+        Total Saída: R$ 0,00
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Número</th>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Valor (R$)</th>
+            </tr>
+        </thead>
+        <tbody id="listaNotas">
+            <!-- Notas aparecerão aqui -->
+        </tbody>
+    </table>
+
+    <script>
+        const form = document.getElementById('formNotaFiscal');
+        const listaNotas = document.getElementById('listaNotas');
+        const resumoDiv = document.getElementById('resumo');
+
+        let totalEntrada = 0;
+        let totalSaida = 0;
+
+        function formatarMoeda(valor) {
+            return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const numero = document.getElementById('numero').value.trim();
+            const data = document.getElementById('data').value;
+            const tipo = document.getElementById('tipo').value;
+            const valor = parseFloat(document.getElementById('valor').value);
+
+            if (!numero || !data || !tipo || isNaN(valor) || valor <= 0) {
+                alert('Por favor, preencha todos os campos corretamente.');
+                return;
+            }
+
+            // Adiciona a nota na tabela
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${numero}</td>
+                <td>${new Date(data).toLocaleDateString('pt-BR')}</td>
+                <td>${tipo.charAt(0).toUpperCase() + tipo.slice(1)}</td>
+                <td>${formatarMoeda(valor)}</td>
+            `;
+            listaNotas.appendChild(tr);
+
+            // Atualiza os totais
+            if (tipo === 'entrada') {
+                totalEntrada += valor;
+            } else {
+                totalSaida += valor;
+            }
+
+            resumoDiv.innerHTML = `
+                Total Entrada: ${formatarMoeda(totalEntrada)}<br />
+                Total Saída: ${formatarMoeda(totalSaida)}
+            `;
+
+            form.reset();
+            document.getElementById('tipo').selectedIndex = 0;
+        });
+    </script>
+
+</body>
+</html>
